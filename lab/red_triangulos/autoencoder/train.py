@@ -3,8 +3,26 @@ from torch import nn
 from generadores import dataset as ds
 import numpy as np
 from . import modelo as mod
-
+import json
+from pathlib import Path
 import time
+
+def guardar_experimento(version, parametros, mse_validacion):
+    carpeta = Path("experimentos")
+    carpeta.mkdir(exist_ok=True)
+
+    registro = {
+        "version": version,
+        **parametros,
+        "mse_validacion_final": float(mse_validacion)
+    }
+
+    ruta = carpeta / f"v{version}.json"
+
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        json.dump(registro, archivo, indent=2)
+
+    print(f"Experimento guardado en {ruta}")
 
 
 def train_loop(model, loss_fn, optimizer, total_size, batch_size, x_img_size, y_img_size):
